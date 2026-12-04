@@ -1,0 +1,50 @@
+{
+  "name": "drizzle-go",
+  "version": "0.0.0",
+  "description": "Generate a typed Go package from your Drizzle schema for Next.js route.go handlers",
+  "keywords": [
+    "drizzle",
+    "drizzle-orm",
+    "nextjs",
+    "go",
+    "golang",
+    "codegen",
+    "postgres"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sajanv88/nextjs-drizzle-go.git",
+    "directory": "packages/drizzle-go"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "go/runtime/*.go",
+    "!go/runtime/*_test.go"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "biome check ."
+  },
+  "devDependencies": {
+    "@repo/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
