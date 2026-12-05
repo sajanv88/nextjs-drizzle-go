@@ -19,6 +19,7 @@ The generated package reads data. It does not insert, update or delete rows, and
 - [Deployment and CI](#deployment-and-ci)
 - [Limitations](#limitations)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
 
 ## Requirements
 
@@ -787,3 +788,7 @@ Check the [table of working types](#overrides): `string` does not work for `inte
 ```sh
 taskkill /PID <pid> /T /F
 ```
+
+## License
+
+[MIT](LICENSE)

@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!!**/.next", "!!**/.turbo", "!!**/dist", "!!**/coverage", "!!**/dbgen"]
+    "includes": [
+      "**",
+      "!!**/.next",
+      "!!**/.turbo",
+      "!!**/dist",
+      "!!**/coverage",
+      "!!**/dbgen",
+      "!!apps/*/drizzle"
+    ]
   },
   "formatter": {
     "enabled": true,
