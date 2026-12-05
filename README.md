@@ -79,3 +79,7 @@ Then open `http://localhost:3000/api/users`.
 `db:seed` deletes every row in `users` and `posts` first, so only point `DATABASE_URL` at a database you use for the example.
 
 After changing `src/db/schema.ts`, create a migration with `pnpm db:generate`, review the SQL it writes to `drizzle/`, commit it, and apply it with `pnpm db:migrate`. `dbgen/` follows the schema file on its own; the database only changes when you migrate.
+
+## License
+
+[MIT](LICENSE)
