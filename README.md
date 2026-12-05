@@ -92,10 +92,7 @@ git push origin v0.1.0
 
 The `Release` workflow checks the tag, runs the full CI suite, sets the package version from the tag, publishes with npm provenance and creates a GitHub release with the package attached. Tags with a pre-release suffix, such as `v0.2.0-rc.1`, are published under the `next` dist-tag and marked as pre-releases; the rest go to `latest`. `package.json` keeps version `0.0.0` in the repository.
 
-npm needs one of these to accept the publish:
-
-- Trusted publishing (no secret): on npmjs.com, add this repository and the workflow file `release.yml` with environment `npm` as a trusted publisher of `drizzle-go`.
-- An `NPM_TOKEN` secret with publish access, on the `npm` environment or the repository. npm only allows trusted publishers on a package that already exists, so the first release needs the token. After that you can switch to trusted publishing and delete the token.
+The workflow uses npm trusted publishing, so no npm token is stored in GitHub. `drizzle-go` on npmjs.com must list this repository, the workflow file `release.yml` and the environment `npm` as a trusted publisher. The placeholder `0.0.1` was published by hand because npm only accepts a trusted publisher for a package that already exists, so the first tag must be higher than `v0.0.1`.
 
 ## License
 

@@ -96,17 +96,12 @@ jobs:
           tar -tzf "$tarball"
           echo "TARBALL=$tarball" >> "$GITHUB_ENV"
 
-      # With trusted publishing configured on npmjs.com, npm authenticates with the job's
-      # OIDC token and NPM_TOKEN is not needed. The first release needs NPM_TOKEN, because
-      # npm only lets you add a trusted publisher to a package that already exists.
+      # Trusted publishing: npm authenticates with this job's OIDC token, so no npm token
+      # secret is stored. drizzle-go must list this repository, release.yml and the npm
+      # environment as a trusted publisher on npmjs.com.
       - name: Publish
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm --version
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
-          fi
           npm publish "$TARBALL" --access public --provenance --tag "$DIST_TAG"
 
       - name: Create the GitHub release
