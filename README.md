@@ -69,9 +69,13 @@ docker compose up -d --wait
 cd apps/example-next
 cp .env.example .env.local
 go mod download     # Next.js builds Go offline, so fill the module cache first
-pnpm db:push        # create the tables with drizzle-kit
-pnpm db:seed        # insert sample users and posts
+pnpm db:migrate     # apply the migrations in drizzle/
+pnpm db:seed        # replace all users and posts with sample rows
 pnpm dev            # or `pnpm dev` at the repository root to run every dev task
 ```
 
 Then open `http://localhost:3000/api/users`.
+
+`db:seed` deletes every row in `users` and `posts` first, so only point `DATABASE_URL` at a database you use for the example.
+
+After changing `src/db/schema.ts`, create a migration with `pnpm db:generate`, review the SQL it writes to `drizzle/`, commit it, and apply it with `pnpm db:migrate`. `dbgen/` follows the schema file on its own; the database only changes when you migrate.
