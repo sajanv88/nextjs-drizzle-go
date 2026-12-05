@@ -1,5 +1,7 @@
 # nextjs-drizzle-go
 
+[![npm](https://img.shields.io/npm/v/drizzle-go/next?label=npm%40next)](https://www.npmjs.com/package/drizzle-go) [![CI](https://github.com/sajanv88/nextjs-drizzle-go/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sajanv88/nextjs-drizzle-go/actions/workflows/ci.yml)
+
 drizzle-go generates a typed Go package from the Drizzle ORM schema of a Next.js app. Next.js `route.go` handlers import that package to query the same PostgreSQL database with row structs, enum types and a small query builder, so the TypeScript and Go sides of the app share one schema.
 
 Usage, configuration and the generated Go API are documented in the package README: [packages/drizzle-go/README.md](packages/drizzle-go/README.md).
