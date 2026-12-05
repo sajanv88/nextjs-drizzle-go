@@ -444,6 +444,54 @@ func TestIntegrationTransaction(t *testing.T) {
 	}
 }
 
+// pgx knows no enum array type until LoadTypes registers it: without it a
+// []UserRole can be neither sent as a user_role[] parameter nor scanned.
+func TestIntegrationEnumArrays(t *testing.T) {
+	integrationPool(t)
+	old := enumArrayTypes
+	t.Cleanup(func() { enumArrayTypes = old })
+	enumArrayTypes = nil
+	registerEnumArrayTypes("_user_role", "_no_such_enum")
+	ctx := context.Background()
+
+	type row struct {
+		Roles []UserRole `db:"roles"`
+	}
+	const sql = `SELECT $1::user_role[] AS roles`
+	want := row{Roles: []UserRole{UserRoleMember, UserRoleAdmin}}
+	check := func(t *testing.T) {
+		t.Helper()
+		got, err := QueryOne[row](ctx, sql, want.Roles)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("got %+v, want %+v", got, want)
+		}
+	}
+
+	t.Run("pool from DATABASE_URL", func(t *testing.T) {
+		UsePool(nil)
+		t.Setenv("DATABASE_URL", os.Getenv("TEST_DATABASE_URL"))
+		check(t)
+	})
+
+	t.Run("UsePool with LoadTypes as AfterConnect", func(t *testing.T) {
+		cfg, err := pgxpool.ParseConfig(os.Getenv("TEST_DATABASE_URL"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.AfterConnect = LoadTypes
+		p, err := pgxpool.NewWithConfig(ctx, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(p.Close)
+		UsePool(p)
+		check(t)
+	})
+}
+
 func TestIntegrationPoolFromEnv(t *testing.T) {
 	integrationPool(t)
 	UsePool(nil)

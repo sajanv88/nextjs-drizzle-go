@@ -335,7 +335,12 @@ export function emitGo(ir: SchemaIR, options: EmitOptions = {}): EmitResult {
   }
 
   const out: GeneratedFile[] = [{ path: "doc.go", contents: renderDoc(packageName) }];
-  if (enums.length > 0) out.push({ path: "enums.go", contents: renderEnums(packageName, enums) });
+  if (enums.length > 0) {
+    out.push({
+      path: "enums.go",
+      contents: renderEnums(packageName, enums, enumArrayTypes(ir.tables)),
+    });
+  }
   for (const file of [...runtime].sort((a, b) => compare(a.output, b.output))) {
     out.push({
       path: file.output,
@@ -386,7 +391,28 @@ function renderImports(paths: Iterable<string>): string {
   return `\nimport (\n${body})\n`;
 }
 
-function renderEnums(packageName: string, enums: readonly EnumPlan[]): string {
+/**
+ * pgx names of the array types of enums used by array columns: `_mood`, or
+ * `auth._session_kind` outside public. The runtime registers them on each
+ * connection, since pgx cannot encode or scan arrays of an unknown type.
+ */
+function enumArrayTypes(tables: readonly TableIR[]): string[] {
+  const names = new Set<string>();
+  for (const t of tables) {
+    for (const c of t.columns) {
+      if (c.kind === "enum" && c.enum !== undefined && c.dimensions > 0) {
+        names.add(qualified(c.enum.schema, `_${c.enum.name}`));
+      }
+    }
+  }
+  return [...names].sort(compare);
+}
+
+function renderEnums(
+  packageName: string,
+  enums: readonly EnumPlan[],
+  arrayTypes: readonly string[],
+): string {
   let text = header(packageName);
   for (const e of enums) {
     const t = e.goName;
@@ -416,6 +442,11 @@ function renderEnums(packageName: string, enums: readonly EnumPlan[]): string {
       text += `\treturn []${t}{}\n`;
     }
     text += "}\n";
+  }
+  if (arrayTypes.length > 0) {
+    const names = arrayTypes.map((n) => goQuote(n)).join(", ");
+    text += "\n// Registers the enum array types used by columns for LoadTypes.\n";
+    text += `func init() {\n\tregisterEnumArrayTypes(${names})\n}\n`;
   }
   return tabwrite(text);
 }

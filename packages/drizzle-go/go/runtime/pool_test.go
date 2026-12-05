@@ -91,6 +91,9 @@ func TestPoolConfig(t *testing.T) {
 			if got := p.Config().MaxConns; got != tt.wantMaxConns {
 				t.Errorf("MaxConns = %d, want %d", got, tt.wantMaxConns)
 			}
+			if p.Config().AfterConnect == nil {
+				t.Error("AfterConnect is nil, want LoadTypes")
+			}
 			again, err := Pool(context.Background())
 			if err != nil || again != p {
 				t.Errorf("second Pool() = %p, %v; want the same pool %p", again, err, p)

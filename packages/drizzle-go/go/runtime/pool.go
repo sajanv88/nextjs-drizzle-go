@@ -63,11 +63,38 @@ func Pool(ctx context.Context) (*pgxpool.Pool, error) {
 // UsePool makes Pool return p from now on, whether or not Pool has already
 // been called. A pool created earlier from DATABASE_URL is left open, since
 // queries may still be using it. UsePool(nil) goes back to the pool built from
-// the environment.
+// the environment. If the schema has enum array columns, build p with
+// LoadTypes as its AfterConnect hook.
 func UsePool(p *pgxpool.Pool) {
 	poolMu.Lock()
 	injected = p
 	poolMu.Unlock()
+}
+
+// enumArrayTypes are the enum array types the generated tables use, such as
+// "_mood" or "auth._session_kind". Generated code adds them from an init
+// function with registerEnumArrayTypes.
+var enumArrayTypes []string
+
+func registerEnumArrayTypes(names ...string) {
+	enumArrayTypes = append(enumArrayTypes, names...)
+}
+
+// LoadTypes registers the schema's enum array types, and their enums, on conn.
+// pgx cannot encode or scan an array of a type it does not know, such as a
+// []Mood for a mood[] column, so the pool built from DATABASE_URL calls
+// LoadTypes for every new connection. For a pool passed to UsePool, set it as
+// the pool's AfterConnect hook. It does nothing when no table uses an enum
+// array. Types missing from the database are skipped, so a connection opened
+// before the migration that creates them does not know them.
+func LoadTypes(ctx context.Context, conn *pgx.Conn) error {
+	if len(enumArrayTypes) == 0 {
+		return nil
+	}
+	if _, err := conn.LoadTypes(ctx, enumArrayTypes); err != nil {
+		return fmt.Errorf("dbgen: load enum array types: %w", err)
+	}
+	return nil
 }
 
 func newEnvPool(ctx context.Context) (*pgxpool.Pool, error) {
@@ -97,6 +124,7 @@ func envPoolConfig() (*pgxpool.Config, error) {
 		return nil, fmt.Errorf("dbgen: parse DATABASE_URL: %w", err)
 	}
 	cfg.MaxConns = maxConns
+	cfg.AfterConnect = LoadTypes
 	if cfg.MinConns > cfg.MaxConns {
 		cfg.MinConns = cfg.MaxConns
 	}
