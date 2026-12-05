@@ -80,6 +80,23 @@ Then open `http://localhost:3000/api/users`.
 
 After changing `src/db/schema.ts`, create a migration with `pnpm db:generate`, review the SQL it writes to `drizzle/`, commit it, and apply it with `pnpm db:migrate`. `dbgen/` follows the schema file on its own; the database only changes when you migrate.
 
+## Releasing
+
+Pushing a version tag on a commit in `main` publishes `drizzle-go` to npm:
+
+```sh
+git switch main && git pull
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The `Release` workflow checks the tag, runs the full CI suite, sets the package version from the tag, publishes with npm provenance and creates a GitHub release with the package attached. Tags with a pre-release suffix, such as `v0.2.0-rc.1`, are published under the `next` dist-tag and marked as pre-releases; the rest go to `latest`. `package.json` keeps version `0.0.0` in the repository.
+
+npm needs one of these to accept the publish:
+
+- Trusted publishing (no secret): on npmjs.com, add this repository and the workflow file `release.yml` with environment `npm` as a trusted publisher of `drizzle-go`.
+- An `NPM_TOKEN` secret with publish access, on the `npm` environment or the repository. npm only allows trusted publishers on a package that already exists, so the first release needs the token. After that you can switch to trusted publishing and delete the token.
+
 ## License
 
 [MIT](LICENSE)

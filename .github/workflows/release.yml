@@ -1,0 +1,118 @@
+name: Release
+
+# Push a tag such as v0.1.0 (or v0.2.0-rc.1) on a commit in main to publish drizzle-go to npm.
+# The version comes from the tag; package.json keeps 0.0.0 in the repository.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tag:
+    name: Check tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      dist-tag: ${{ steps.check.outputs.dist-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag is a version on main
+        id: check
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME is not vMAJOR.MINOR.PATCH[-prerelease]"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points to a commit that is not on main"
+            exit 1
+          fi
+          # Pre-releases go to the "next" dist-tag so `npm install drizzle-go` keeps the stable one.
+          if [[ "$version" == *-* ]]; then dist_tag=next; else dist_tag=latest; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dist-tag=$dist_tag" >> "$GITHUB_OUTPUT"
+
+  ci:
+    name: CI
+    needs: tag
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish to npm
+    needs: [tag, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm provenance and trusted publishing
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+      DIST_TAG: ${{ needs.tag.outputs.dist-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+
+      - name: Build
+        run: pnpm exec turbo run build --filter=drizzle-go
+
+      - name: Set the version from the tag
+        working-directory: packages/drizzle-go
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.version = process.env.VERSION;
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+
+      # pnpm pack replaces catalog: and workspace: versions with real ones.
+      - name: Pack
+        run: |
+          pnpm --filter drizzle-go pack --pack-destination "$RUNNER_TEMP"
+          tarball="$RUNNER_TEMP/drizzle-go-$VERSION.tgz"
+          manifest=$(tar -xzf "$tarball" package/package.json -O)
+          if grep -qE '"(catalog|workspace):' <<<"$manifest"; then
+            echo "::error::The packed package.json still has catalog: or workspace: versions"
+            exit 1
+          fi
+          tar -tzf "$tarball"
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+
+      # With trusted publishing configured on npmjs.com, npm authenticates with the job's
+      # OIDC token and NPM_TOKEN is not needed. The first release needs NPM_TOKEN, because
+      # npm only lets you add a trusted publisher to a package that already exists.
+      - name: Publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm --version
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
+          fi
+          npm publish "$TARBALL" --access public --provenance --tag "$DIST_TAG"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=(--generate-notes --verify-tag)
+          if [ "$DIST_TAG" = next ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$TARBALL" "${flags[@]}"
