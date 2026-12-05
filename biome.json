@@ -32,6 +32,9 @@
     "rules": {
       "preset": "recommended",
       "a11y": "error",
+      "complexity": {
+        "useLiteralKeys": "off"
+      },
       "suspicious": {
         "noConsole": {
           "level": "warn",
