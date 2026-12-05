@@ -5,6 +5,7 @@ const config: UserConfig = defineConfig({
   format: "esm",
   platform: "node",
   target: "node22",
+  tsconfig: "tsconfig.build.json",
   dts: true,
   clean: true,
 });
