@@ -1,4 +1,8 @@
 {
   "extends": "@repo/tsconfig/library.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "isolatedDeclarations": false
+  },
   "include": ["src", "test", "tsdown.config.ts", "vitest.config.ts"]
 }
