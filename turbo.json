@@ -8,9 +8,12 @@
     },
     "example-next#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "go.mod", "go.sum", "**/*.go"],
+      "inputs": ["$TURBO_DEFAULT$", "go.mod", "go.sum", "**/*.go", "!dbgen/**"],
       "outputs": [".next/**", "!.next/cache/**", "dbgen/**"],
       "env": ["DATABASE_URL"]
+    },
+    "example-next#typecheck": {
+      "dependsOn": ["^build", "example-next#build"]
     },
     "dev": {
       "dependsOn": ["^build"],

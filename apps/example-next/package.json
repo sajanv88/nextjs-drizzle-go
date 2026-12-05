@@ -7,20 +7,27 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit",
-    "lint": "biome check ."
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "db:push": "drizzle-kit push --force",
+    "db:seed": "node --env-file-if-exists=.env.local src/db/seed.ts",
+    "go:init": "drizzle-go init"
   },
   "dependencies": {
     "drizzle-go": "workspace:*",
+    "drizzle-orm": "catalog:",
     "next": "catalog:",
+    "pg": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@repo/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "drizzle-kit": "catalog:",
     "typescript": "catalog:"
   }
 }
