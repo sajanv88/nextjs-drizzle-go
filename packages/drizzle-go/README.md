@@ -71,7 +71,7 @@ pnpm drizzle-go init
 `init` does two things:
 
 1. If neither the app folder nor any parent folder has a `go.mod`, it creates one in the app folder. The module path comes from the `name` in `package.json` (`@acme/web` becomes `acme/web`), or from `--module <path>`.
-2. It runs `go get github.com/jackc/pgx/v5@v5.13.0`. This adds pgx to `go.mod` and `go.sum` and downloads it into the Go module cache. It needs network access.
+2. It runs `go get github.com/jackc/pgx/v5@v5.13.0 github.com/jackc/pgx/v5/pgxpool@v5.13.0`. This adds pgx and the modules its connection pool imports to `go.mod` and `go.sum`, and downloads them into the Go module cache. It needs network access.
 
 ```
 drizzle-go: created /path/to/web/go.mod (module acme/web)
@@ -659,7 +659,7 @@ drizzle-go <command> [options]
 
 | Command            | Effect                                                                                                                                                                                             |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `init`             | Creates `go.mod` if neither the app folder nor a parent has one, then runs `go get github.com/jackc/pgx/v5@v5.13.0`. Running it again keeps the existing `go.mod`.                                 |
+| `init`             | Creates `go.mod` if neither the app folder nor a parent has one, then runs `go get` for pgx v5.13.0 and its `pgxpool` package. Running it again keeps the existing `go.mod`.                       |
 | `generate`         | Generates the Go package. Prints warnings, then a summary such as `generated package dbgen in dbgen (7 written, 0 unchanged)`. Warns if pgx is not in `go.mod` or the module cache.                |
 | `generate --watch` | Generates, then regenerates when a schema module, `drizzle.config.*` or `drizzle-go.config.*` changes. A failed run prints the error and leaves the previous output in place. Stop it with Ctrl+C. |
 
@@ -756,12 +756,14 @@ Set `DATABASE_URL` (and `DRIZZLE_GO_MAX_CONNS` if you need it) in the runtime en
 
 **`next build` fails with `module lookup disabled by GOPROXY=off`.** pgx (or another module) is not in the module cache of the build machine. Run `go mod download` in the Go module root before `next build`. On a new machine, `drizzle-go init` also fills the cache.
 
+**`next build` fails with `missing go.sum entry for module providing package github.com/jackc/puddle/v2`.** The go.mod lists pgx but not the modules pgxpool imports. Run `drizzle-go init` again, or `go get github.com/jackc/pgx/v5/pgxpool@v5.13.0`, and commit go.mod and go.sum.
+
 **`drizzle-go: these columns have no Go mapping`.** A column has a SQL type the built-in mapping does not cover. Add an override for its type or for the column:
 
 ```
-drizzle-go: these columns have no Go mapping. Add an override, e.g.
-  overrides: { columns: { "<table>.<column>": { goType: "string" } } }
-  or overrides.types keyed by the SQL type.
+drizzle-go: these columns have no Go mapping. Add an override with a Go type pgx can scan, e.g.
+  overrides: { types: { interval: { goType: "pgtype.Interval", import: "github.com/jackc/pgx/v5/pgtype" } } }
+  or per column: overrides: { columns: { "<table>.<column>": { ... } } }
   events.duration: unsupported SQL type "interval" (src/db/events.ts)
   events.client_ip: unsupported SQL type "inet" (src/db/events.ts)
 ```

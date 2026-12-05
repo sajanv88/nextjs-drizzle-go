@@ -53,9 +53,25 @@ TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54329/drizzle_go_test g
 
 ## Example app
 
-`apps/example-next` is a Next.js app with a Drizzle schema and Go route handlers (`route.go`) under `app/api`. To run it, start PostgreSQL and the dev server:
+`apps/example-next` is a Next.js app with a Drizzle schema (`src/db/schema.ts`) and three Go route handlers under `app/api`:
+
+| Route                 | Shows                                                             |
+| --------------------- | ----------------------------------------------------------------- |
+| `GET /api/users`      | The query builder: `OrderBy`, `Limit` and an enum `?role=` filter |
+| `GET /api/users/[id]` | `One`, `Count` and a filtered list for one user                   |
+| `GET /api/posts`      | A raw SQL join with `dbgen.Query[T]`                              |
+
+Its `next.config.ts` uses `withDrizzleGo`, so `dbgen/` is generated when Next.js starts and regenerated when the schema changes. Docker Compose creates a separate `example_next` database for it, so the integration tests never touch its data.
 
 ```sh
+pnpm install && pnpm build
 docker compose up -d --wait
-pnpm --filter example-next dev
+cd apps/example-next
+cp .env.example .env.local
+go mod download     # Next.js builds Go offline, so fill the module cache first
+pnpm db:push        # create the tables with drizzle-kit
+pnpm db:seed        # insert sample users and posts
+pnpm dev            # or `pnpm dev` at the repository root to run every dev task
 ```
+
+Then open `http://localhost:3000/api/users`.
