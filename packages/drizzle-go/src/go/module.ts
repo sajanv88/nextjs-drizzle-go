@@ -74,7 +74,7 @@ export function runGo(args: string[], options: GoRunOptions): Promise<string> {
 }
 
 /**
- * Whether pgx is required by the module and already in the module cache. Next.js builds Go
+ * Whether the generated package's pgx imports resolve offline, as they must for a Next.js build. Next.js builds Go
  * routes with GOPROXY=off, so a missing module fails every route at build time.
  */
 export async function isPgxAvailable(
@@ -82,9 +82,12 @@ export async function isPgxAvailable(
   env: NodeJS.ProcessEnv = {},
 ): Promise<boolean> {
   try {
-    await runGo(["mod", "download", "-json", PGX_MODULE], {
+    // Resolve the package the generated code imports the way a Next.js build does: offline and
+    // with go.mod read-only. This fails when pgx, one of its dependencies or a go.sum line is
+    // missing, not only when the pgx module itself is.
+    await runGo(["list", `${PGX_MODULE}/pgxpool`], {
       cwd: moduleRoot,
-      env: { ...env, GOPROXY: "off", GOFLAGS: "-mod=mod" },
+      env: { ...env, GOPROXY: "off", GOFLAGS: "-mod=readonly" },
     });
     return true;
   } catch {
