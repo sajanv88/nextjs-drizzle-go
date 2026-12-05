@@ -17,4 +17,4 @@ apps/*/dbgen/
 *.log
 
 # drizzle-go test scratch apps
-packages/drizzle-go/test/.tmp/
+packages/drizzle-go/test/.tmp*/
