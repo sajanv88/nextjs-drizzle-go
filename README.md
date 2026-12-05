@@ -61,7 +61,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54329/drizzle_go_test g
 | `GET /api/users/[id]` | `One`, `Count` and a filtered list for one user                   |
 | `GET /api/posts`      | A raw SQL join with `dbgen.Query[T]`                              |
 
-Its `next.config.ts` uses `withDrizzleGo`, so `dbgen/` is generated when Next.js starts and regenerated when the schema changes. Docker Compose creates a separate `example_next` database for it, so the integration tests never touch its data.
+Its `next.config.ts` uses `withDrizzleGo`, so `dbgen/` is generated when Next.js starts and regenerated when the schema changes. Docker Compose creates a separate `example_next` database for it, so the integration tests never touch its data. PostgreSQL only runs that setup on an empty volume: if you started the container before, run `docker compose down -v` once.
 
 ```sh
 pnpm install && pnpm build
