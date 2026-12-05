@@ -47,8 +47,8 @@ interface PgCoreModule {
 
 interface OrmModule {
   is(value: unknown, type: unknown): boolean;
+  /** Added in drizzle-orm 1.x; 0.x only has getTableColumns. */
   getColumns?(table: unknown): Record<string, DrizzleColumn>;
-  getTableColumns?(table: unknown): Record<string, DrizzleColumn>;
 }
 
 /** Loads drizzle-orm through the app's loader and checks it is a 1.x release. */
@@ -66,7 +66,9 @@ export async function loadDrizzleRuntime(loader: Jiti): Promise<DrizzleRuntime> 
     );
   }
 
-  const getColumns = orm.getColumns ?? orm.getTableColumns;
+  const getColumns = orm.getColumns;
+  // drizzle-orm 0.x would load, but it applies column casing at query time instead of on
+  // column.name, so the generated DB names would be wrong. getColumns only exists in 1.x.
   if (
     typeof orm.is !== "function" ||
     typeof pgCore.isPgEnum !== "function" ||
@@ -74,7 +76,7 @@ export async function loadDrizzleRuntime(loader: Jiti): Promise<DrizzleRuntime> 
     typeof getColumns !== "function"
   ) {
     throw new Error(
-      "drizzle-go: the installed drizzle-orm is not supported. drizzle-go needs drizzle-orm 1.x.",
+      "drizzle-go: the installed drizzle-orm is not supported. drizzle-go needs drizzle-orm 1.x (1.0.0-rc.5 or later).",
     );
   }
 

@@ -27,9 +27,9 @@ export class UnsupportedColumnTypeError extends Error {
     );
     super(
       [
-        "drizzle-go: these columns have no Go mapping. Add an override, e.g.",
-        '  overrides: { columns: { "<table>.<column>": { goType: "string" } } }',
-        "  or overrides.types keyed by the SQL type.",
+        "drizzle-go: these columns have no Go mapping. Add an override with a Go type pgx can scan, e.g.",
+        '  overrides: { types: { interval: { goType: "pgtype.Interval", import: "github.com/jackc/pgx/v5/pgtype" } } }',
+        '  or per column: overrides: { columns: { "<table>.<column>": { ... } } }',
         ...lines,
       ].join("\n"),
     );
