@@ -50,7 +50,9 @@ export async function init(options: InitOptions = {}): Promise<InitResult> {
     created = true;
   }
 
-  await runGo(["get", `${PGX_MODULE}@${PGX_VERSION}`], {
+  // Getting the pgxpool package, not only the module, records the modules it imports
+  // (puddle, x/sync) in go.mod and go.sum. Next.js builds cannot add them later.
+  await runGo(["get", `${PGX_MODULE}@${PGX_VERSION}`, `${PGX_MODULE}/pgxpool@${PGX_VERSION}`], {
     cwd: goModule.root,
     ...(options.env !== undefined && { env: options.env }),
   });

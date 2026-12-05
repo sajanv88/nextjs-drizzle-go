@@ -26,7 +26,7 @@ export interface DrizzleGoOptions {
   drizzleConfig?: string;
   /** Output directory, relative to the Go module root. Default `dbgen`. */
   outDir?: string;
-  /** Go package name. Default `dbgen`. */
+  /** Go package name. Default: the last element of `outDir` if it is a valid identifier, else `dbgen`. */
   packageName?: string;
   /** Row struct names keyed by table export name, e.g. `{ people: "Person" }`. */
   structNames?: Record<string, string>;

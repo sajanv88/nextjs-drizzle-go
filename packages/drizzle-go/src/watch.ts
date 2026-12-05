@@ -10,6 +10,11 @@ export interface WatchOptions extends GenerateOptions {
   onError?: (error: unknown) => void;
   /** Quiet period after the last change before regenerating. Default 150 ms. */
   debounceMs?: number;
+  /**
+   * Keep the process alive while watching. Default true. withDrizzleGo passes false, because
+   * Next.js may load the config in processes that must be able to exit.
+   */
+  persistent?: boolean;
 }
 
 export interface SchemaWatcher {
@@ -60,7 +65,7 @@ export function watchSchema(options: WatchOptions = {}): SchemaWatcher {
     for (const dir of dirs) {
       if (closed || watchers.has(dir)) continue;
       try {
-        const watcher = watch(dir, { persistent: true }, onEvent);
+        const watcher = watch(dir, { persistent: options.persistent ?? true }, onEvent);
         watcher.on("error", (error) => options.onError?.(error));
         watchers.set(dir, watcher);
       } catch (error) {

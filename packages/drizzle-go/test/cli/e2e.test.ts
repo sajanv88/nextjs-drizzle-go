@@ -13,7 +13,8 @@ const run = promisify(execFile);
 /** Offline Go: pgx is already in the module cache, and the test must not touch the network. */
 const goEnv: NodeJS.ProcessEnv = {
   GOPROXY: "off",
-  GOFLAGS: "-mod=mod",
+  // Read-only, like a Next.js build: a go.mod or go.sum that needs fixing must fail here.
+  GOFLAGS: "-mod=readonly",
   GOSUMDB: "off",
   GOTOOLCHAIN: "local",
 };
