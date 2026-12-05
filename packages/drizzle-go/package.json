@@ -2,6 +2,7 @@
   "name": "drizzle-go",
   "version": "0.0.0",
   "description": "Generate a typed Go package from your Drizzle schema for Next.js route.go handlers",
+  "license": "MIT",
   "keywords": [
     "drizzle",
     "drizzle-orm",
