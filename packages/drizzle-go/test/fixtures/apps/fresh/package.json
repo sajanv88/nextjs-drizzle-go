@@ -1,0 +1,5 @@
+{
+  "name": "@acme/fresh-app",
+  "private": true,
+  "type": "module"
+}

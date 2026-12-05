@@ -25,6 +25,9 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "drizzle-go": "./dist/cli.mjs"
+  },
   "files": [
     "dist",
     "go/runtime/*.go",
