@@ -15,3 +15,6 @@ apps/*/dbgen/
 
 .DS_Store
 *.log
+
+# drizzle-go test scratch apps
+packages/drizzle-go/test/.tmp/
