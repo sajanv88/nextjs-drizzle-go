@@ -1,0 +1,24 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@biomejs/biome": 2.6.10
+  "@types/node": 26.6.11
+  "@types/react": 19.3.3
+  "@types/react-dom": 19.3.0
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
+  jiti: 2.7.0
+  next: 16.5.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  tinyglobby: 0.2.17
+  tsdown: 0.23.8
+  typescript: 7.0.2
+  vitest: 5.1.2
+
+minimumReleaseAge: 1440
+trustPolicy: no-downgrade
+
+allowBuilds: {}
