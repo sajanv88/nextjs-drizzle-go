@@ -55,3 +55,8 @@ func UserRoleValues() []UserRole {
 		UserRoleMember,
 	}
 }
+
+// Registers the enum array types used by columns for LoadTypes.
+func init() {
+	registerEnumArrayTypes("_user_role")
+}

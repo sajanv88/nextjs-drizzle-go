@@ -99,6 +99,30 @@ describe("emitGo", () => {
     ]);
   });
 
+  it("registers the array types of enums used by array columns", () => {
+    const mood = { name: "mood", schema: undefined };
+    const kind = { name: "Kind", schema: "auth" };
+    const enums = [
+      { exportName: "mood", ...mood, values: ["a"] },
+      { exportName: "kind", ...kind, values: ["b"] },
+      { exportName: "unused", name: "unused", schema: undefined, values: ["c"] },
+    ];
+    const enumsGo = (columns: ColumnIR[]): string | undefined =>
+      emitGo(ir([id, ...columns], { enums })).files.find((f) => f.path === "enums.go")?.contents;
+
+    expect(
+      enumsGo([
+        column("moods", "moods", "enum", "mood", { enum: mood, dimensions: 1 }),
+        column("grid", "grid", "enum", "mood", { enum: mood, dimensions: 2 }),
+        column("kinds", "kinds", "enum", "auth.Kind", { enum: kind, dimensions: 1 }),
+        column("mood", "mood", "enum", "mood", { enum: mood }),
+      ]),
+    ).toContain('func init() {\n\tregisterEnumArrayTypes("_mood", "auth._Kind")\n}\n');
+    expect(enumsGo([column("mood", "mood", "enum", "mood", { enum: mood })])).not.toContain(
+      "func init()",
+    );
+  });
+
   it("does not repeat the IR's warnings", () => {
     const warning = { code: "js-default-fn", message: "x" } as const;
     expect(emitGo(ir([id], { warnings: [warning] })).warnings).toEqual([]);
